@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Mystery</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d31;--panel2:#202b44;--text:#f5f7fb;--muted:#a7b2c8;--accent:#7c9cff;--good:#45d49a;--bad:#ff7685}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182647,#0b1020 60%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:24px}
+main{width:min(680px,100%)}header{text-align:center;padding:14px 0 22px}.logo{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:800}.title{font-size:clamp(32px,7vw,48px);margin:10px 0 4px;font-weight:900;letter-spacing:-.04em}.subtitle{color:var(--muted);margin:0}
+.panel{background:rgba(21,29,49,.94);border:1px solid #283552;border-radius:20px;padding:22px;margin:12px 0;box-shadow:0 18px 50px #0003}
+.row{display:flex;gap:10px;align-items:center}.row>*{min-width:0}.input{flex:1;width:100%;background:#0c1426;border:1px solid #33415f;border-radius:12px;padding:14px 15px;color:var(--text);font-size:16px;outline:none}.input:focus{border-color:var(--accent)}button{border:0;border-radius:12px;padding:14px 18px;background:var(--accent);color:#0a1020;font-weight:800;font-size:15px;cursor:pointer}button:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed}.ghost{background:#26334e;color:var(--text)}.clue{padding:14px;background:#202b44;border-radius:12px;margin:10px 0;color:#dce5f8}.clue strong{color:#8fb0ff}.stats{display:flex;gap:10px}.stat{flex:1;text-align:center;background:#0c1426;border-radius:14px;padding:14px}.statnum{font-size:25px;font-weight:900}.statlabel{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-top:3px}.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}.guess{background:#0c1426;border:1px solid #2a3958;border-radius:12px;padding:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}.guess.correct{border-color:var(--good);color:var(--good)}.guess.incorrect{color:#e3e9f5}.message{text-align:center;font-weight:800;margin:12px 0;min-height:24px}.foot{text-align:center;color:var(--muted);font-size:13px;padding:12px}.small{color:var(--muted);font-size:13px}.hidden{display:none}.tag{font-size:12px;background:#293755;color:#bbcdfa;padding:5px 9px;border-radius:100px}.solution{font-size:20px;font-weight:900;color:var(--good)}@media(max-width:480px){.row{flex-direction:column}.row button{width:100%}.panel{padding:18px}.stats{gap:7px}}
+</style>
+</head>
+<body><main>
+<header><div class="logo">A daily challenge</div><h1 class="title">Daily Mystery</h1><p class="subtitle">One mystery. Everyone gets the same answer.</p></header>
+<section class="panel">
+<div class="stats"><div class="stat"><div class="statnum" id="day">—</div><div class="statlabel">Puzzle</div></div><div class="stat"><div class="statnum" id="tries">6</div><div class="statlabel">Guesses left</div></div><div class="stat"><div class="statnum" id="streak">0</div><div class="statlabel">Day streak</div></div></div>
+<div style="margin-top:20px"><div class="small" style="margin-bottom:8px">TODAY'S CLUES</div><div id="clues"></div></div>
+<div class="row" style="margin-top:16px"><input class="input" id="guessInput" autocomplete="off" placeholder="Enter your guess…" maxlength="60"><button id="guessBtn">Guess</button></div>
+<div id="message" class="message"></div>
+<div class="small">Guesses are not case-sensitive. Solve it in as few tries as you can!</div>
+<div id="guesses" class="list"></div>
+<div class="row" style="margin-top:16px"><button id="hintBtn" class="ghost" style="flex:1">Reveal next clue</button><button id="shareBtn" class="ghost" style="flex:1">Share result</button></div>
+</section>
+<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><strong>Tomorrow's puzzle</strong><span class="tag">Daily reset</span></div><p class="small">A new mystery unlocks every day. Keep your streak going!</p><div class="stats"><div class="stat"><div class="statnum" id="timer">—</div><div class="statlabel">Time until reset</div></div></div></section>
+<footer class="foot">Prototype • Progress is saved on this device/browser</footer>
+</main>
+<script>
+const puzzles=[
+{answer:"Minecraft",clues:["It started as a sandbox game.","You can mine blocks and craft tools.","Its world is made of cubes.","A creeper is one of its famous enemies."]},
+{answer:"Nintendo Switch",clues:["It's a piece of gaming hardware.","It can be used handheld or connected to a TV.","It has detachable controllers called Joy-Con.","It was released in 2017."]},
+{answer:"Among Us",clues:["It became a huge hit during 2020.","Players work together, but some secretly sabotage.","The characters are little astronauts.","The impostor is the enemy."]},
+{answer:"Fortnite",clues:["It features a battle royale mode.","Players can build structures in some modes.","It has hosted many concerts and crossovers.","The battle bus drops players onto an island."]},
+{answer:"Roblox",clues:["It is a platform full of user-created experiences.","Players use a virtual currency called Robux.","Its games are often called experiences.","The company and platform share this name."]},
+{answer:"Pokémon",clues:["It began as a video game franchise in the 1990s.","Players collect creatures.","Some creatures evolve.","Pikachu is one of its best-known characters."]},
+{answer:"The Legend of Zelda",clues:["It is a long-running Nintendo adventure series.","Its hero is usually named Link.","Players often explore dungeons.","A princess is central to many entries."]},
+{answer:"Super Mario",clues:["It is one of gaming's most famous franchises.","Its main hero is a plumber.","He often rescues Princess Peach.","The hero wears a red cap with an M."]},
+{answer:"Sonic the Hedgehog",clues:["It is a video game franchise.","Its hero is known for extreme speed.","He is a blue character.","He collects rings."]},
+{answer:"Tetris",clues:["It is a puzzle game.","Pieces fall from above.","The pieces are made of four blocks.","Completing horizontal lines clears them."]},
+{answer:"PlayStation",clues:["It is a gaming console brand.","It was created by Sony.","It has had several generations of hardware.","Its controller has iconic symbol buttons."]},
+{answer:"Steam",clues:["It is a digital gaming service.","It has a large PC game library.","It runs seasonal sales.","Its logo features a mechanical arm and circle."]},
+{answer:"Mario Kart",clues:["It is a racing game series.","It features characters from Nintendo games.","Racers use items to gain an advantage.","A blue shell is a notorious item."]},
+{answer:"Animal Crossing",clues:["It is a life simulation series.","Players live among animal villagers.","You can decorate your home and island.","Tom Nook is a recurring character."]},
+{answer:"Call of Duty",clues:["It is a first-person shooter franchise.","It has multiplayer and campaign modes.","Some entries feature Zombies.","It has a yearly release tradition."]},
+{answer:"GTA",clues:["It is an open-world action series.","It is set in fictional cities.","Players can drive many types of vehicles.","Its name abbreviates Grand Theft Auto."]},
+{answer:"Elden Ring",clues:["It is a fantasy action RPG.","It is known for challenging combat.","It was made by FromSoftware.","Players explore the Lands Between."]},
+{answer:"League of Legends",clues:["It is a competitive online game.","It is a multiplayer online battle arena.","Players control champions.","It has a major esports scene."]},
+{answer:"Apex Legends",clues:["It is a free-to-play shooter.","It is a battle royale.","Players choose characters with unique abilities.","It is set in the Titanfall universe."]},
+{answer:"Clash of Clans",clues:["It is a mobile strategy game.","Players build and upgrade a village.","You can join a clan.","Barbarians and Hog Riders are units."]}
+];
+const epoch=new Date("2026-12-01T00:00:00Z");
+function dayNumber(){const now=new Date();const utcDay=Math.floor(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())/86400000);const start=Math.floor(epoch.getTime()/86400000);return Math.max(1,utcDay-start+1);}
+function puzzleForDay(d){return puzzles[(d-1)%puzzles.length];}
+const today=dayNumber(), puzzle=puzzleForDay(today), key="dailyMystery_v1_"+today;
+let state=JSON.parse(localStorage.getItem(key)||'{"guesses":[],"clue":1,"done":false}');
+let streak=Number(localStorage.getItem("dailyMystery_streak")||0);
+document.getElementById("day").textContent="#"+today;document.getElementById("streak").textContent=streak;
+function renderClues(){const c=document.getElementById("clues");c.innerHTML="";puzzle.clues.slice(0,state.clue).forEach((t,i)=>{const div=document.createElement("div");div.className="clue";div.innerHTML="<strong>Clue "+(i+1)+":</strong> "+t;c.append(div)});document.getElementById("hintBtn").disabled=state.done||state.clue>=puzzle.clues.length;}
+function save(){localStorage.setItem(key,JSON.stringify(state));}
+function render(){renderClues();document.getElementById("tries").textContent=Math.max(0,6-state.guesses.length);const list=document.getElementById("guesses");list.innerHTML="";state.guesses.forEach(g=>{let div=document.createElement("div");div.className="guess "+(g.correct?"correct":"incorrect");div.textContent=g.text+(g.correct?" — Correct!":" — Not it");list.prepend(div)});document.getElementById("guessBtn").disabled=state.done||state.guesses.length>=6;document.getElementById("guessInput").disabled=state.done||state.guesses.length>=6; if(state.done){document.getElementById("hintBtn").disabled=true;document.getElementById("message").innerHTML=state.won?'<span class="solution">Solved! '+puzzle.answer+'</span>':'The answer was <span class="solution">'+puzzle.answer+'</span>';}}
+function submitGuess(){if(state.done||state.guesses.length>=6)return;const input=document.getElementById("guessInput");const v=input.value.trim();if(!v)return;const correct=v.toLowerCase()===puzzle.answer.toLowerCase();state.guesses.push({text:v,correct});input.value="";if(correct){state.done=true;state.won=true;streak++;localStorage.setItem("dailyMystery_streak",streak);document.getElementById("streak").textContent=streak;}else if(state.guesses.length>=6){state.done=true;state.won=false;streak=0;localStorage.setItem("dailyMystery_streak",0);document.getElementById("streak").textContent="0";}save();render();}
+document.getElementById("guessBtn").addEventListener("click",submitGuess);document.getElementById("guessInput").addEventListener("keydown",e=>{if(e.key==="Enter")submitGuess();});
+document.getElementById("hintBtn").addEventListener("click",()=>{if(state.clue<puzzle.clues.length&&!state.done){state.clue++;save();renderClues();}});
+document.getElementById("shareBtn").addEventListener("click",async()=>{let score=state.won?state.guesses.length+"/6":"X/6";let text="Daily Mystery #"+today+" "+score+"\n"+state.guesses.map(g=>g.correct?"🟩":"⬜").join("")+"\nPlay tomorrow!";try{await navigator.clipboard.writeText(text);document.getElementById("message").textContent="Result copied to clipboard!";}catch{document.getElementById("message").textContent=text}});
+function countdown(){let now=new Date(), next=new Date(now);next.setUTCHours(24,0,0,0);let ms=next-now;let h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);document.getElementById("timer").textContent=h+"h "+m+"m "+s+"s";}
+render();countdown();setInterval(countdown,1000);
+</script></body></html>
